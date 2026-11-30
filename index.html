@@ -1957,15 +1957,33 @@
     if (document.getElementById('gem-gps-hud')) return;
     const hud = document.createElement('div');
     hud.id = 'gem-gps-hud';
-    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(10,18,32,0.94);border:1px solid #00f0ff;border-radius:12px;padding:8px 14px;color:#e2e8f0;font-family:monospace,sans-serif;font-size:12px;box-shadow:0 4px 20px rgba(0,240,255,0.25);display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:94vw;';
+    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(10,18,32,0.94);border:1px solid #00f0ff;border-radius:12px;padding:8px 14px;color:#e2e8f0;font-family:monospace,sans-serif;font-size:12px;box-shadow:0 4px 20px rgba(0,240,255,0.25);display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:94vw;transition:all 0.2s ease;';
     hud.innerHTML = `
       <span id="gem-gps-dot" style="width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>
       <span id="gem-gps-status" style="font-weight:bold;color:#38bdf8;">尚未開啟手機定位 (預設埡口觀景亭)</span>
-      <button id="gem-btn-gps" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:bold;">📍 啟用手機定位</button>
-      <button id="gem-btn-sim" style="background:#334155;color:#e2e8f0;border:1px solid #64748b;border-radius:6px;padding:4px 10px;cursor:pointer;">👆 點圖模擬位置</button>
-      <button id="gem-btn-fit" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;">🎯 同框人牛</button>
+      <div id="gem-hud-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button id="gem-btn-gps" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:bold;">📍 啟用手機定位</button>
+        <button id="gem-btn-sim" style="background:#334155;color:#e2e8f0;border:1px solid #64748b;border-radius:6px;padding:4px 10px;cursor:pointer;">👆 點圖模擬位置</button>
+        <button id="gem-btn-fit" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;">🎯 同框人牛</button>
+      </div>
+      <button id="gem-btn-collapse" title="收合/展開" style="background:transparent;color:#94a3b8;border:1px solid #475569;border-radius:6px;padding:3px 8px;cursor:pointer;margin-left:auto;">🔽 收合</button>
     `;
     document.body.appendChild(hud);
+
+    let isCollapsed = false;
+    const toggleBtn = document.getElementById('gem-btn-collapse');
+    const controls = document.getElementById('gem-hud-controls');
+    const statusText = document.getElementById('gem-gps-status');
+
+    toggleBtn.addEventListener('click', () => {
+      isCollapsed = !isCollapsed;
+      controls.style.display = isCollapsed ? 'none' : 'flex';
+      statusText.style.display = isCollapsed ? 'none' : 'inline';
+      hud.style.padding = isCollapsed ? '5px 10px' : '8px 14px';
+      hud.style.left = isCollapsed ? '16px' : '50%';
+      hud.style.transform = isCollapsed ? 'none' : 'translateX(-50%)';
+      toggleBtn.textContent = isCollapsed ? '🔼 定位' : '🔽 收合';
+    });
 
     document.getElementById('gem-btn-gps').addEventListener('click', startActiveGPS);
     document.getElementById('gem-btn-sim').addEventListener('click', toggleSimClick);
