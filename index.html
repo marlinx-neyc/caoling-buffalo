@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>GEM Engine v37.3 Master | 草嶺古道 × 桃源谷全域國道路況戰情總台</title>
+    <title>GEM Engine v37.4 Master | 草嶺古道 × 桃源谷全域國道路況戰情總台</title>
     
     <!-- PWA & Favicon -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23030712'/><rect x='3' y='3' width='94' height='94' rx='20' fill='none' stroke='%2300f0ff' stroke-width='3'/><text x='50%' y='55%' font-size='56' dominant-baseline='central' text-anchor='middle'>🐮</text></svg>">
@@ -15,9 +15,25 @@
     <!-- Leaflet GIS Map Library -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script id="gem-leaflet-hook">window.__gemCaptureMap=function(){if(window.L&&L.Map&&!L.Map.__gemHooked){L.Map.__gemHooked=true;L.Map.addInitHook(function(){window.__gemLeafletMap=this;});}};window.__gemCaptureMap();document.addEventListener("DOMContentLoaded",window.__gemCaptureMap);</script>
-    
-    <!-- Google Fonts & FontAwesome -->
+<script id="gem-leaflet-hook">
+(function() {
+  function attachHook() {
+    if (window.L && L.Map && !L.Map.__gemHooked) {
+      L.Map.__gemHooked = true;
+      L.Map.addInitHook(function() {
+        window.__gemLeafletMap = this;
+        // 疊加高相容性底圖備援，防止縮放至 Zoom 14~16 時國土測繪圖磚無資料黑屏
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19, opacity: 0.45, zIndex: 1
+        }).addTo(this);
+      });
+    }
+  }
+  attachHook();
+  document.addEventListener('DOMContentLoaded', attachHook);
+})();
+</script>
+<!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -290,7 +306,7 @@
             <div class="min-w-0">
                 <h1 class="font-orbitron font-extrabold text-xs md:text-sm tracking-wider text-white flex items-center gap-1.5 leading-tight truncate">
                     GEM<span class="text-neonCyan">ENGINE</span> 
-                    <span class="text-[8.5px] px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/50 font-mono">v37.3 Master</span>
+                    <span class="text-[8.5px] px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/50 font-mono">v37.4 Master</span>
                 </h1>
                 <div class="flex items-center gap-1.5 text-[9px] md:text-[10px] text-slate-300 font-mono leading-tight">
                     <span class="text-neonCyan font-bold flex items-center gap-1 truncate">
@@ -1906,7 +1922,7 @@
 (function() {
   'use strict';
   let liveData = null;
-  let userCoords = null; // [lat, lon, acc, alt, mode]
+  let userCoords = null;
   let watchId = null;
   let simClickMode = false;
   let userMarker = null, userCircle = null, linkLine = null;
@@ -1917,6 +1933,16 @@
     if (window.mapInstance) return window.mapInstance;
     if (window.map && typeof window.map.setView === 'function') return window.map;
     try { if (typeof map !== 'undefined' && map && typeof map.setView === 'function') return map; } catch(e) {}
+    // 終極掃描：直接從 window 全域物件尋找具備 addLayer 與 setView 的 Leaflet 地圖實例
+    for (const k of Object.keys(window)) {
+      try {
+        const v = window[k];
+        if (v && typeof v === 'object' && typeof v.setView === 'function' && typeof v.addLayer === 'function' && v._container) {
+          window.__gemLeafletMap = v;
+          return v;
+        }
+      } catch(e) {}
+    }
     return null;
   }
 
@@ -1927,12 +1953,11 @@
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  // 建立底部中央可視化「📱 個人定位與人牛即時測距 HUD 控制列」
   function mountGPSHud() {
     if (document.getElementById('gem-gps-hud')) return;
     const hud = document.createElement('div');
     hud.id = 'gem-gps-hud';
-    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(10,18,32,0.92);border:1px solid #00f0ff;border-radius:12px;padding:8px 14px;color:#e2e8f0;font-family:monospace,sans-serif;font-size:12px;box-shadow:0 4px 20px rgba(0,240,255,0.25);display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:94vw;';
+    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(10,18,32,0.94);border:1px solid #00f0ff;border-radius:12px;padding:8px 14px;color:#e2e8f0;font-family:monospace,sans-serif;font-size:12px;box-shadow:0 4px 20px rgba(0,240,255,0.25);display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:94vw;';
     hud.innerHTML = `
       <span id="gem-gps-dot" style="width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>
       <span id="gem-gps-status" style="font-weight:bold;color:#38bdf8;">尚未開啟手機定位 (預設埡口觀景亭)</span>
@@ -1950,6 +1975,7 @@
   function updateMapOverlay() {
     const m = getMap();
     if (!m || !userCoords) return;
+    m.invalidateSize();
     const [uLat, uLng, uAcc] = userCoords;
     const [bLat, bLng] = window.latestBuffaloCoords;
     const distM = haversineM(uLat, uLng, bLat, bLng);
@@ -1957,8 +1983,8 @@
 
     if (!userMarker) {
       userMarker = L.circleMarker([uLat, uLng], { radius: 8, fillColor: '#00f0ff', color: '#ffffff', weight: 2.5, fillOpacity: 0.95 }).addTo(m);
-      userCircle = L.circle([uLat, uLng], { radius: uAcc || 12, color: '#00f0ff', fillColor: '#00f0ff', fillOpacity: 0.12, weight: 1 }).addTo(m);
-      linkLine = L.polyline([[uLat, uLng], [bLat, bLng]], { color: color, weight: 2.5, dashArray: '6, 6' }).addTo(m);
+      userCircle = L.circle([uLat, uLng], { radius: uAcc || 12, color: '#00f0ff', fillColor: '#00f0ff', fillOpacity: 0.15, weight: 1 }).addTo(m);
+      linkLine = L.polyline([[uLat, uLng], [bLat, bLng]], { color: color, weight: 3, dashArray: '6, 6' }).addTo(m);
     } else {
       userMarker.setLatLng([uLat, uLng]);
       userCircle.setLatLng([uLat, uLng]);
@@ -1972,10 +1998,7 @@
   function startActiveGPS() {
     const statusEl = document.getElementById('gem-gps-status');
     const dotEl = document.getElementById('gem-gps-dot');
-    if (!('geolocation' in navigator)) {
-      if (statusEl) statusEl.textContent = '❌ 此瀏覽器不支援 GPS 定位';
-      return;
-    }
+    if (!('geolocation' in navigator)) return;
     simClickMode = false;
     document.getElementById('gem-btn-sim').style.background = '#334155';
     if (statusEl) statusEl.textContent = '📡 正在請求手機高精度 GPS...';
@@ -1983,17 +2006,14 @@
 
     watchId = navigator.geolocation.watchPosition(
       (pos) => {
-        const uLat = pos.coords.latitude, uLng = pos.coords.longitude;
-        const uAcc = pos.coords.accuracy || 10;
-        const uAlt = pos.coords.altitude;
-        userCoords = [uLat, uLng, uAcc, uAlt, 'GPS'];
+        userCoords = [pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 10, pos.coords.altitude, 'GPS'];
         if (dotEl) dotEl.style.background = '#22c55e';
         updateMapOverlay();
         renderAllPanels();
       },
       (err) => {
         if (dotEl) dotEl.style.background = '#ef4444';
-        if (statusEl) statusEl.textContent = '⚠️ 定位未授權或訊號弱 (' + err.message + ')，可先點「👆 點圖模擬位置」';
+        if (statusEl) statusEl.textContent = '⚠️ 定位失敗 (' + err.message + ')';
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 2000 }
     );
@@ -2023,20 +2043,21 @@
   function fitHumanAndBuffalo() {
     const m = getMap();
     if (!m) return;
+    m.invalidateSize();
     const [bLat, bLng] = window.latestBuffaloCoords;
     if (userCoords) {
-      m.fitBounds([[userCoords[0], userCoords[1]], [bLat, bLng]], { padding: [60, 60] });
+      // 限制最大縮放層級 maxZoom: 16，避免超過底圖圖磚範圍而變黑
+      m.fitBounds([[userCoords[0], userCoords[1]], [bLat, bLng]], { padding: [70, 70], maxZoom: 16 });
     } else {
-      m.setView([bLat, bLng], 17);
+      m.setView([bLat, bLng], 16);
     }
   }
 
-  // 強制覆寫舊版 v30.2 計時器寫死的標題、THI、左側警示框與右側聚落表格
   function renderAllPanels() {
-    document.title = 'GEM Engine v37.3 Master | 草嶺古道水牛動態收斂與個人 3D 定位戰情台';
+    document.title = 'GEM Engine v37.4 Master | 草嶺古道水牛動態收斂與個人 3D 定位戰情台';
     document.querySelectorAll('span, div, h1, h2, h3').forEach(el => {
       if (el.children.length === 0 && /^v3\d\.\d+\s*Master$/i.test(el.textContent.trim())) {
-        el.textContent = 'v37.3 Master';
+        el.textContent = 'v37.4 Master';
       }
     });
 
@@ -2047,7 +2068,6 @@
     safeSet('live-wgs-coords', liveData.primary_coords[0].toFixed(6) + ', ' + liveData.primary_coords[1].toFixed(6));
     safeSet('live-buffalo-posture', liveData.active_mode + ' (' + liveData.herds.alpha_herd.poi + ')');
 
-    // 計算即時人牛距離 (若有手機 GPS 或模擬點則即時重算，否則採用觀景亭基準)
     const refLat = userCoords ? userCoords[0] : liveData.user_proximity.my_position.lat;
     const refLon = userCoords ? userCoords[1] : liveData.user_proximity.my_position.lon;
     const modeTag = userCoords ? (userCoords[4] === 'GPS' ? '📱手機GPS' : '👆模擬定位') : '📍觀景亭基準';
@@ -2070,13 +2090,11 @@
     safeSet('stat-risk', finalRisk.toFixed(2));
     safeSet('stat-risk-mobile', finalRisk.toFixed(2));
 
-    // 更新 HUD 狀態列
     const statusEl = document.getElementById('gem-gps-status');
     if (statusEl && userCoords) {
       statusEl.textContent = `${modeTag} (${refLat.toFixed(5)}, ${refLon.toFixed(5)} ±${Math.round(userCoords[2])}m) ｜ 距最近牛群 ${minDist.toFixed(1)}m ｜ 動態風險 R=${finalRisk.toFixed(2)}`;
     }
 
-    // 覆寫 THI 83.6 舊數值
     document.querySelectorAll('div, span').forEach(el => {
       if (el.children.length === 0 && el.textContent.trim() === '溫濕 THI') {
         const next = el.nextElementSibling;
@@ -2084,9 +2102,10 @@
       }
     });
 
-    // 覆寫左側「賁卦算子 / 人牛間距 4.2m」亂碼段落
-    document.querySelectorAll('p, div').forEach(el => {
-      if (el.children.length <= 3 && el.textContent.includes('人牛間距') && el.textContent.includes('TTC')) {
+    // 精準鎖定最內層「人牛間距」文字節點，絕對不覆蓋外層雷達面板！
+    document.querySelectorAll('p, div, span').forEach(el => {
+      const hasDivChild = Array.from(el.children).some(c => c.tagName === 'DIV' || c.tagName === 'CANVAS');
+      if (!hasDivChild && el.textContent.includes('人牛間距') && el.textContent.includes('TTC')) {
         const dShow = isFinite(minDist) ? minDist.toFixed(1) : '72.4';
         const ttcNum = Math.max(0, (parseFloat(dShow) - 10.0) / 2.8);
         const ttcShow = ttcNum >= 60 ? '> 60s' : ttcNum.toFixed(1) + 's';
@@ -2094,7 +2113,6 @@
       }
     });
 
-    // 覆寫右側「14頭水牛棲地聚落」表格內容
     document.querySelectorAll('tbody').forEach(tb => {
       if (tb.textContent.includes('聚落 A') || tb.textContent.includes('埡口鞍部核心') || tb.textContent.includes('虎字碑西南草坡')) {
         const colors = ['text-neonCyan', 'text-slate-400', 'text-amber-300'];
@@ -2127,7 +2145,7 @@
   mountGPSHud();
   pollLiveState();
   setInterval(pollLiveState, 3000);
-  setInterval(renderAllPanels, 1000); // 壓制舊版 AUTO 每秒計時器回寫
+  setInterval(renderAllPanels, 1000);
 })();
 </script>
 </body>
