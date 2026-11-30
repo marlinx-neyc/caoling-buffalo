@@ -1,6 +1,6 @@
 {
   "engine_version": "v37.2",
-  "timestamp": "2026-11-30T16:05:08.210635+08:00",
+  "timestamp": "2026-11-30T16:11:28.645398+08:00",
   "active_mode": "WIND_SHELTERING_GRAZING",
   "primary_coords": [
     24.980467,
@@ -71,10 +71,10 @@
   "environment": {
     "source": "CWA_LIVE(三貂角)",
     "dem_source": "CALIBRATED_3D_TOPO_MODEL",
-    "temp_c": 20.7,
-    "rh_percent": 70.0,
-    "wind_speed_ms": 10.4,
-    "effective_thi": 59.12,
+    "temp_c": 20.1,
+    "rh_percent": 74.0,
+    "wind_speed_ms": 10.9,
+    "effective_thi": 58.19,
     "forage_cp_ratio": 0.052,
     "trail_mud_index": 0.18
   },
