@@ -43,7 +43,13 @@
         24.980467,
         121.925552
       ],
-      "risk": 0.25
+      "risk": 0.25,
+      "alt_m": 336.5,
+      "eye_temp_c": 38.4,
+      "delta_temp_c": 0.6,
+      "radial_vel_ms": 0.15,
+      "heading_deg": 115,
+      "thermal_conf": 0.97
     },
     "beta_herd": {
       "name": "聚落 B (護管所後側平土道)",
@@ -54,7 +60,13 @@
         24.97582,
         121.92585
       ],
-      "risk": 0.0
+      "risk": 0.0,
+      "alt_m": 318.0,
+      "eye_temp_c": 37.9,
+      "delta_temp_c": 0.2,
+      "radial_vel_ms": 0.05,
+      "heading_deg": 240,
+      "thermal_conf": 0.94
     },
     "gamma_herd": {
       "name": "聚落 C (背風林緣休養/天公廟避寒區)",
@@ -65,7 +77,13 @@
         24.98012,
         121.92518
       ],
-      "risk": 0.06
+      "risk": 0.06,
+      "alt_m": 352.0,
+      "eye_temp_c": 38.9,
+      "delta_temp_c": 1.1,
+      "radial_vel_ms": 0.42,
+      "heading_deg": 45,
+      "thermal_conf": 0.92
     }
   },
   "environment": {
@@ -121,5 +139,11 @@
       }
     }
   },
-  "hitl_active": false
+  "hitl_active": false,
+  "sensor_fusion": {
+    "architecture": "Dual-LWIR Stereo Thermal + 77GHz mmWave EKF + BigGIS 6m DEM",
+    "pos_rmse_m": 0.48,
+    "vel_rmse_ms": 0.09,
+    "fog_penetration_pct": 98.5
+  }
 }
