@@ -1,10 +1,10 @@
 {
   "engine_version": "v37.2",
   "timestamp": "2026-11-30T16:11:28.645398+08:00",
-  "active_mode": "警戒移動・熱應激抬頭",
+  "active_mode": "低頭採食・緩步巡弋",
   "primary_coords": [
     24.980482,
-    121.925695
+    121.925694
   ],
   "thermal_raycast": {
     "hit_coords": [
@@ -40,17 +40,23 @@
       "count": 5,
       "coords": [
         24.980482,
-        121.925695
+        121.925694
       ],
       "alt_m": 336.6,
-      "speed_ms": 0.92,
-      "radial_vel_ms": 1.09,
-      "heading_deg": 187,
-      "eye_temp_c": 38.85,
-      "delta_temp_c": 1.05,
-      "pos_rmse_m": 0.436,
-      "vel_rmse_ms": 0.639,
-      "thermal_conf": 0.95
+      "speed_ms": 0.08,
+      "radial_vel_ms": 0.09,
+      "heading_deg": 237,
+      "eye_temp_c": 38.3,
+      "delta_temp_c": 0.5,
+      "pos_rmse_m": 0.065,
+      "vel_rmse_ms": 0.077,
+      "thermal_conf": 0.99,
+      "imm_mode": "M2:採食緩步巡弋",
+      "imm_probs": [
+        0.23,
+        0.7,
+        0.08
+      ]
     },
     "beta_herd": {
       "name": "聚落 B (護管所後側平土道)",
@@ -58,17 +64,23 @@
       "count": 0,
       "coords": [
         24.975787,
-        121.925815
+        121.925819
       ],
       "alt_m": 317.9,
-      "speed_ms": 2.16,
-      "radial_vel_ms": 0.0,
-      "heading_deg": 142,
-      "eye_temp_c": 38.43,
-      "delta_temp_c": 0.63,
-      "pos_rmse_m": 2.224,
-      "vel_rmse_ms": 0.724,
-      "thermal_conf": 0.92
+      "speed_ms": 0.02,
+      "radial_vel_ms": 0.04,
+      "heading_deg": 42,
+      "eye_temp_c": 37.94,
+      "delta_temp_c": 0.14,
+      "pos_rmse_m": 0.136,
+      "vel_rmse_ms": 0.043,
+      "thermal_conf": 0.98,
+      "imm_mode": "M1:臥息零速鎖定",
+      "imm_probs": [
+        0.52,
+        0.45,
+        0.02
+      ]
     },
     "gamma_herd": {
       "name": "聚落 C (背風林緣休養/天公廟避寒區)",
@@ -79,14 +91,20 @@
         121.925013
       ],
       "alt_m": 352.1,
-      "speed_ms": 1.62,
-      "radial_vel_ms": 1.12,
-      "heading_deg": 151,
-      "eye_temp_c": 39.11,
-      "delta_temp_c": 1.31,
-      "pos_rmse_m": 0.638,
-      "vel_rmse_ms": 0.644,
-      "thermal_conf": 0.95
+      "speed_ms": 0.0,
+      "radial_vel_ms": 0.0,
+      "heading_deg": 22,
+      "eye_temp_c": 38.5,
+      "delta_temp_c": 0.7,
+      "pos_rmse_m": 0.046,
+      "vel_rmse_ms": 0.019,
+      "thermal_conf": 0.99,
+      "imm_mode": "M1:臥息零速鎖定",
+      "imm_probs": [
+        0.76,
+        0.23,
+        0.01
+      ]
     }
   },
   "environment": {
@@ -144,11 +162,11 @@
   },
   "hitl_active": false,
   "sensor_fusion": {
-    "architecture": "Dual-LWIR Stereo Thermal + 77GHz mmWave EKF + BigGIS 6m DEM",
-    "pos_rmse_m": 1.1,
-    "vel_rmse_ms": 0.67,
-    "fog_penetration_pct": 98.6,
-    "last_ekf_tick": "2026-12-02 18:33:52 CST"
+    "architecture": "3-Mode IMM-EKF (10Hz Sub-step) + Dual-Station LWIR & 77GHz mmWave",
+    "pos_rmse_m": 0.08,
+    "vel_rmse_ms": 0.046,
+    "fog_penetration_pct": 99.2,
+    "last_ekf_tick": "2026-12-02 18:40:14 CST"
   },
-  "updated_at": "2026-12-02 18:33:52 CST"
+  "updated_at": "2026-12-02 18:40:14 CST"
 }
