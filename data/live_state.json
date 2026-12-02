@@ -1,10 +1,10 @@
 {
   "engine_version": "v37.2",
   "timestamp": "2026-11-30T16:11:28.645398+08:00",
-  "active_mode": "警戒移動・熱應激抬頭",
+  "active_mode": "低頭採食・緩步巡弋",
   "primary_coords": [
-    24.980496,
-    121.925676
+    24.980458,
+    121.925651
   ],
   "thermal_raycast": {
     "hit_coords": [
@@ -39,17 +39,17 @@
       "poi": "向陽草坡➔沿獸徑往 N2_SADDLE 緩移",
       "count": 5,
       "coords": [
-        24.980496,
-        121.925676
+        24.980458,
+        121.925651
       ],
-      "alt_m": 336.6,
-      "speed_ms": 0.99,
-      "radial_vel_ms": 0.66,
-      "heading_deg": 108,
-      "eye_temp_c": 38.43,
-      "delta_temp_c": 0.63,
-      "pos_rmse_m": 0.454,
-      "vel_rmse_ms": 0.638,
+      "alt_m": 336.5,
+      "speed_ms": 0.65,
+      "radial_vel_ms": 0.57,
+      "heading_deg": 206,
+      "eye_temp_c": 38.49,
+      "delta_temp_c": 0.69,
+      "pos_rmse_m": 0.426,
+      "vel_rmse_ms": 0.639,
       "thermal_conf": 0.95
     },
     "beta_herd": {
@@ -57,17 +57,17 @@
       "poi": "無牛隻集結 (風冷無泥浴)",
       "count": 0,
       "coords": [
-        24.975797,
-        121.925776
+        24.975778,
+        121.925803
       ],
-      "alt_m": 317.9,
-      "speed_ms": 0.61,
-      "radial_vel_ms": 0.22,
-      "heading_deg": 292,
-      "eye_temp_c": 38.02,
-      "delta_temp_c": 0.22,
-      "pos_rmse_m": 2.234,
-      "vel_rmse_ms": 0.724,
+      "alt_m": 317.8,
+      "speed_ms": 0.89,
+      "radial_vel_ms": 0.0,
+      "heading_deg": 173,
+      "eye_temp_c": 38.05,
+      "delta_temp_c": 0.25,
+      "pos_rmse_m": 2.225,
+      "vel_rmse_ms": 0.725,
       "thermal_conf": 0.92
     },
     "gamma_herd": {
@@ -75,17 +75,17 @@
       "poi": "背風緩坡伏臥避風",
       "count": 9,
       "coords": [
-        24.980115,
-        121.925067
+        24.980111,
+        121.925071
       ],
       "alt_m": 352.0,
-      "speed_ms": 0.91,
-      "radial_vel_ms": 0.0,
-      "heading_deg": 268,
-      "eye_temp_c": 38.82,
-      "delta_temp_c": 1.02,
-      "pos_rmse_m": 0.571,
-      "vel_rmse_ms": 0.642,
+      "speed_ms": 1.21,
+      "radial_vel_ms": 1.24,
+      "heading_deg": 101,
+      "eye_temp_c": 38.86,
+      "delta_temp_c": 1.06,
+      "pos_rmse_m": 0.604,
+      "vel_rmse_ms": 0.643,
       "thermal_conf": 0.95
     }
   },
@@ -148,7 +148,7 @@
     "pos_rmse_m": 1.09,
     "vel_rmse_ms": 0.67,
     "fog_penetration_pct": 98.6,
-    "last_ekf_tick": "2026-12-02 18:32:48 CST"
+    "last_ekf_tick": "2026-12-02 18:32:55 CST"
   },
-  "updated_at": "2026-12-02 18:32:48 CST"
+  "updated_at": "2026-12-02 18:32:55 CST"
 }
