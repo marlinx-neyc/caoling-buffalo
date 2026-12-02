@@ -336,7 +336,22 @@
             pointer-events: none;
         }
     </style>
-<style id="gem-imm-bar-style">.gem-imm-wrap{margin-top:5px;width:100%}.gem-imm-track{display:flex;width:100%;height:6px;border-radius:999px;overflow:hidden;background:rgba(15,23,42,.85);border:1px solid rgba(56,189,248,.25)}.gem-imm-track.top-bar{height:8px;box-shadow:0 0 10px rgba(0,240,255,.15)}.gem-imm-seg{height:100%;transition:width .45s ease}.gem-imm-rest{background:linear-gradient(90deg,#10b981,#34d399)}.gem-imm-forage{background:linear-gradient(90deg,#0284c7,#38bdf8)}.gem-imm-alert{background:linear-gradient(90deg,#f59e0b,#ef4444)}.gem-imm-legend{display:flex;justify-content:space-between;gap:6px;margin-top:3px;font-size:10px;font-family:monospace,sans-serif}</style>
+<style id="gem-imm-bar-style">
+.gem-imm-wrap { margin-top: 5px; width: 100%; }
+.gem-imm-track {
+  display: flex; width: 100%; height: 6px; border-radius: 999px; overflow: hidden;
+  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.25);
+}
+.gem-imm-track.top-bar { height: 8px; box-shadow: 0 0 10px rgba(0, 240, 255, 0.15); }
+.gem-imm-seg { height: 100%; transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+.gem-imm-rest   { background: linear-gradient(90deg, #10b981, #34d399); }
+.gem-imm-forage { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.gem-imm-alert  { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+.gem-imm-legend {
+  display: flex; justify-content: space-between; gap: 6px; margin-top: 3px;
+  font-size: 10px; line-height: 1.2; font-family: monospace, sans-serif; color: #cbd5e1;
+}
+</style>
 </head>
 <body class="h-screen w-screen flex flex-col bg-cyberDark text-slate-100 font-rajdhani overflow-hidden mode-desktop">
 
@@ -2301,6 +2316,39 @@
       `<span style="color:#7dd3fc">🩵食${pF}%</span><span style="${aCol}">🔴警${pA}%</span></div></div>`;
   }
 
+
+  // 建立 IMM 三態 [臥息靜止, 採食巡弋, 警戒機動] 視覺化分段進度條
+  function normalizeIMMProbs(h, fallbackModeStr) {
+    if (h && Array.isArray(h.imm_probs) && h.imm_probs.length === 3) {
+      const s = h.imm_probs.reduce((a, b) => a + (+b || 0), 0) || 1;
+      return h.imm_probs.map(v => Math.max(0, Math.min(100, Math.round(((+v || 0) / s) * 100))));
+    }
+    const m = fallbackModeStr || '';
+    if (/臥息|反芻|零速/.test(m)) return [78, 18, 4];
+    if (/警戒|機動|衝刺/.test(m)) return [6, 24, 70];
+    return [22, 68, 10];
+  }
+
+  function buildIMMBarHTML(probs, isTopHeader) {
+    const [pRest, pForage, pAlert] = probs;
+    // 確保總和 100% 填滿軌道
+    const normAlert = Math.max(0, 100 - pRest - pForage);
+    const cls = isTopHeader ? 'gem-imm-track top-bar' : 'gem-imm-track';
+    const alertStyle = normAlert >= 40 ? 'color:#f87171;font-weight:bold;' : 'color:#fca5a5;';
+    return `<div class="gem-imm-wrap" title="IMM 交互多模型後驗機率：臥息 ${pRest}% / 採食 ${pForage}% / 警戒 ${normAlert}%">
+      <div class="${cls}">
+        <div class="gem-imm-seg gem-imm-rest" style="width:${pRest}%"></div>
+        <div class="gem-imm-seg gem-imm-forage" style="width:${pForage}%"></div>
+        <div class="gem-imm-seg gem-imm-alert" style="width:${normAlert}%"></div>
+      </div>
+      <div class="gem-imm-legend">
+        <span style="color:#6ee7b7;">🟢靜${pRest}%</span>
+        <span style="color:#7dd3fc;">🩵食${pForage}%</span>
+        <span style="${alertStyle}">🔴警${normAlert}%</span>
+      </div>
+    </div>`;
+  }
+
   function renderAllPanels() {
     document.title = 'GEM Engine v38.6 Master | BigGIS 微地形 + 雙光譜熱像 3D 戰情台';
     document.querySelectorAll('span, div, h1, h2, h3').forEach(el => {
@@ -2318,6 +2366,21 @@
     const alphaEye = (liveData.herds && liveData.herds.alpha_herd && liveData.herds.alpha_herd.eye_temp_c)
       ? `｜🌡️眼周 ${liveData.herds.alpha_herd.eye_temp_c.toFixed(1)}°C` : '';
     safeSet('live-buffalo-posture', liveData.active_mode + ' (' + liveData.herds.alpha_herd.poi + alphaEye + ')');
+    // IMM-TOP-MOUNT-START
+    const postureEl = document.getElementById('live-buffalo-posture');
+    if (postureEl && postureEl.parentElement) {
+      let topBarBox = document.getElementById('gem-top-imm-bar');
+      if (!topBarBox) {
+        topBarBox = document.createElement('div');
+        topBarBox.id = 'gem-top-imm-bar';
+        topBarBox.style.cssText = 'margin-top:6px;max-width:340px;';
+        postureEl.insertAdjacentElement('afterend', topBarBox);
+      }
+      const alphaProbs = normalizeIMMProbs(liveData.herds && liveData.herds.alpha_herd, liveData.active_mode);
+      const rmseTxt = (liveData.sensor_fusion && liveData.sensor_fusion.pos_rmse_m) ? `🎯IMM收斂 ±${liveData.sensor_fusion.pos_rmse_m}m` : '🎯IMM三態模型信賴度';
+      topBarBox.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:2px;"><span>${rmseTxt}</span><span>10Hz 6D融合</span></div>` + buildIMMBarHTML(alphaProbs, true);
+    }
+    // IMM-TOP-MOUNT-END
     // IMM-TOP-START
     const pEl = document.getElementById('live-buffalo-posture');
     if (pEl && pEl.parentElement) {
