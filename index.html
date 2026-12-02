@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>GEM Engine v37.4 Master | 草嶺古道 × 桃源谷全域國道路況戰情總台</title>
+    <title>GEM Engine v38.0 Master | 草嶺古道 × 桃源谷全域國道路況戰情總台</title>
     
     <!-- PWA & Favicon -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23030712'/><rect x='3' y='3' width='94' height='94' rx='20' fill='none' stroke='%2300f0ff' stroke-width='3'/><text x='50%' y='55%' font-size='56' dominant-baseline='central' text-anchor='middle'>🐮</text></svg>">
@@ -17,15 +17,56 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script id="gem-leaflet-hook">
 (function() {
+  const BIGGIS_URLS = {"host": "https://storage.geodac.tw/Tile/v2/Map/Host/20M/20200000_121046771_023598277_07_000_Map_Host_20M/{z}/{y}/{x}.jpg", "cs": "https://storage.geodac.tw/Tile/v2/Map/CSMap/20M/20200000_121046771_023598277_07_000_Map_CSMap_20M/{z}/{y}/{x}.jpg", "uav_yilan": "https://storage.geodac.tw/Tile/v2/RSImage/UAV/Ortho/20101024_121861389_024578706_16_000_RSImage_UAV_Ortho/{z}/{y}/{x}.jpg", "uav_ntpc": "https://storage.geodac.tw/Tile/v2/RSImage/UAV/Ortho/20101109_121588873_025191441_15_000_RSImage_UAV_Ortho/{z}/{y}/{x}.jpg"};
   function attachHook() {
     if (window.L && L.Map && !L.Map.__gemHooked) {
       L.Map.__gemHooked = true;
       L.Map.addInitHook(function() {
-        window.__gemLeafletMap = this;
-        // 疊加高相容性底圖備援，防止縮放至 Zoom 14~16 時國土測繪圖磚無資料黑屏
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          maxZoom: 19, opacity: 0.45, zIndex: 1
-        }).addTo(this);
+        const map = this;
+        window.__gemLeafletMap = map;
+
+        // 1. 全縮放層級防黑屏暗色備援底圖
+        const darkFallback = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 20, opacity: 0.48, zIndex: 1, attribution: 'CartoDB'
+        }).addTo(map);
+
+        // 2. 國土測繪中心正射影像 + 等高線地形備援 (Zoom 超過原生層級自動拉伸不黑屏)
+        const nlscPhoto = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}', {
+          maxNativeZoom: 18, maxZoom: 20, opacity: 0.85, zIndex: 2, attribution: 'NLSC 正射影像'
+        });
+        const nlscTopo = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP5/default/GoogleMapsCompatible/{z}/{y}/{x}', {
+          maxNativeZoom: 17, maxZoom: 20, opacity: 0.70, zIndex: 3, attribution: 'NLSC 地形等高線'
+        });
+
+        const overlays = {
+          '🛰️ 高清正射航拍 (防黑屏拉伸)': nlscPhoto,
+          '⛰️ 等高線微地形圖': nlscTopo
+        };
+
+        // 3. 動態掛載農業部農村水保署 BigGIS 特色圖資 (若取得真實 WMTS 模板)
+        if (BIGGIS_URLS.host) {
+          const hostLayer = L.tileLayer(BIGGIS_URLS.host, {
+            maxNativeZoom: 17, maxZoom: 20, opacity: 0.62, zIndex: 4, attribution: '農村水保署 BigGIS HOST 6m'
+          }).addTo(map);
+          overlays['🧭 BigGIS HOST 6m 坡度陰影'] = hostLayer;
+        }
+        if (BIGGIS_URLS.cs) {
+          overlays['🏔️ BigGIS CS 曲率立體地形'] = L.tileLayer(BIGGIS_URLS.cs, {
+            maxNativeZoom: 17, maxZoom: 20, opacity: 0.60, zIndex: 4, attribution: '農村水保署 BigGIS CS'
+          });
+        }
+        if (BIGGIS_URLS.uav_yilan) {
+          overlays['🚁 BigGIS 宜蘭端 UAV 航照'] = L.tileLayer(BIGGIS_URLS.uav_yilan, {
+            maxNativeZoom: 19, maxZoom: 20, opacity: 0.90, zIndex: 5, attribution: 'BigGIS UAV 宜蘭'
+          });
+        }
+        if (BIGGIS_URLS.uav_ntpc) {
+          overlays['🚁 BigGIS 新北端 UAV 航照'] = L.tileLayer(BIGGIS_URLS.uav_ntpc, {
+            maxNativeZoom: 19, maxZoom: 20, opacity: 0.90, zIndex: 5, attribution: 'BigGIS UAV 新北'
+          });
+        }
+
+        L.control.layers(null, overlays, { position: 'topright', collapsed: true }).addTo(map);
       });
     }
   }
@@ -306,7 +347,7 @@
             <div class="min-w-0">
                 <h1 class="font-orbitron font-extrabold text-xs md:text-sm tracking-wider text-white flex items-center gap-1.5 leading-tight truncate">
                     GEM<span class="text-neonCyan">ENGINE</span> 
-                    <span class="text-[8.5px] px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/50 font-mono">v37.4 Master</span>
+                    <span class="text-[8.5px] px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/50 font-mono">v38.0 Master</span>
                 </h1>
                 <div class="flex items-center gap-1.5 text-[9px] md:text-[10px] text-slate-300 font-mono leading-tight">
                     <span class="text-neonCyan font-bold flex items-center gap-1 truncate">
@@ -1922,18 +1963,37 @@
 (function() {
   'use strict';
   let liveData = null;
-  let userCoords = null;
+  let userCoords = null;       // [lat, lng, accM, altM, modeTag, rawDistOffTrailM]
+  let prevUserState = null;    // { lat, lng, ts } 用於計算真實移動向量
+  let prevHerdStates = {};     // { hid: { lat, lng, ts } }
   let watchId = null;
   let simClickMode = false;
-  let userMarker = null, userCircle = null, linkLine = null;
+  let snapTrailEnabled = true;
+  let userMarker = null, rawGpsMarker = null, userCircle = null, linkLine = null;
+  let trailLayerGroup = null;
   window.latestBuffaloCoords = [24.980467, 121.925552];
+
+  // 草嶺古道核心路段高精度節點 [lat, lng, BigGIS_DEM_alt_m] (虎字碑 -> 埡口鞍部 -> 埡口觀景亭 -> 大里端入口)
+  const CAOLING_TRAIL_3D = [
+    [24.984120, 121.922850, 312.0],
+    [24.982950, 121.923680, 326.0],
+    [24.981880, 121.924410, 338.5], // 虎字碑區段
+    [24.981150, 121.924980, 335.0],
+    [24.980520, 121.925490, 332.5], // 埡口鞍部核心
+    [24.979980, 121.925920, 334.0], // 埡口觀景亭基準
+    [24.979350, 121.926650, 319.0]
+  ];
+
+  // 地形阻隔折線 (溪谷深溝與步道護欄/乾砌石牆邊界)：穿越時提供物理阻隔衰減
+  const TERRAIN_BARRIERS = [
+    { name: '埡口西側溪谷陡溝', factor: 0.45, line: [[24.98240, 121.92390], [24.98090, 121.92465], [24.97970, 121.92535]] },
+    { name: '觀景亭木護欄與避牛樁', factor: 0.52, line: [[24.98035, 121.92568], [24.97985, 121.92605]] }
+  ];
 
   function getMap() {
     if (window.__gemLeafletMap) return window.__gemLeafletMap;
     if (window.mapInstance) return window.mapInstance;
     if (window.map && typeof window.map.setView === 'function') return window.map;
-    try { if (typeof map !== 'undefined' && map && typeof map.setView === 'function') return map; } catch(e) {}
-    // 終極掃描：直接從 window 全域物件尋找具備 addLayer 與 setView 的 Leaflet 地圖實例
     for (const k of Object.keys(window)) {
       try {
         const v = window[k];
@@ -1946,6 +2006,7 @@
     return null;
   }
 
+  // 平面局部公尺轉換與 2D/3D 距離計算
   function haversineM(lat1, lon1, lat2, lon2) {
     const R = 6371000, toRad = d => d * Math.PI / 180;
     const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
@@ -1953,18 +2014,97 @@
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
+  function toLocalXY(lat, lon, refLat, refLon) {
+    const mPerLat = 111132.92;
+    const mPerLon = 111412.84 * Math.cos(refLat * Math.PI / 180);
+    return [(lon - refLon) * mPerLon, (lat - refLat) * mPerLat];
+  }
+
+  // 步道中心線正交投影 (Snap-to-Trail) + DEM 高程線性內插
+  function snapToCaolingTrail(lat, lon) {
+    let bestDist = Infinity, bestLat = lat, bestLon = lon, bestAlt = 334.0;
+    for (let i = 0; i < CAOLING_TRAIL_3D.length - 1; i++) {
+      const [latA, lonA, altA] = CAOLING_TRAIL_3D[i];
+      const [latB, lonB, altB] = CAOLING_TRAIL_3D[i + 1];
+      const [px, py] = toLocalXY(lat, lon, latA, lonA);
+      const [bx, by] = toLocalXY(latB, lonB, latA, lonA);
+      const segLenSq = bx * bx + by * by;
+      const t = segLenSq > 0 ? Math.max(0, Math.min(1, (px * bx + py * by) / segLenSq)) : 0;
+      const projLat = latA + t * (latB - latA);
+      const projLon = lonA + t * (lonB - lonA);
+      const projAlt = altA + t * (altB - altA);
+      const d = haversineM(lat, lon, projLat, projLon);
+      if (d < bestDist) {
+        bestDist = d; bestLat = projLat; bestLon = projLon; bestAlt = projAlt;
+      }
+    }
+    // 若偏離主步道小於 22 公尺，吸附回步道中心並賦予精準 DEM 高程；若超出則保留原位但給最近鄰高程估計
+    if (snapTrailEnabled && bestDist <= 22.0) {
+      return { lat: bestLat, lon: bestLon, alt: bestAlt, snapped: true, offTrailM: bestDist };
+    }
+    return { lat, lon, alt: bestAlt, snapped: false, offTrailM: bestDist };
+  }
+
+  // 2D 線段相交檢測：判斷人牛連線是否跨越溪谷或護欄
+  function segmentsIntersect(p1, p2, p3, p4) {
+    const ccw = (A, B, C) => (C[1] - A[1]) * (B[0] - A[0]) > (B[1] - A[1]) * (C[0] - A[0]);
+    return (ccw(p1, p3, p4) !== ccw(p2, p3, p4)) && (ccw(p1, p2, p3) !== ccw(p1, p2, p4));
+  }
+
+  function evaluateTerrainBarrier(uLat, uLon, uAlt, bLat, bLon, bAlt, d2d) {
+    let factor = 1.0;
+    const hitNames = [];
+    for (const bar of TERRAIN_BARRIERS) {
+      for (let i = 0; i < bar.line.length - 1; i++) {
+        if (segmentsIntersect([uLat, uLon], [bLat, bLon], bar.line[i], bar.line[i + 1])) {
+          factor = Math.min(factor, bar.factor);
+          hitNames.push(bar.name);
+          break;
+        }
+      }
+    }
+    // 結合 BigGIS 高程差坡度衰減 (Tobler 爬坡阻力近似)
+    const dh = Math.abs((bAlt || 334) - (uAlt || 334));
+    const slope = d2d > 1 ? dh / d2d : 0;
+    const slopeDecay = slope > 0.30 ? 0.62 : (slope > 0.15 ? 0.82 : 1.0);
+    return {
+      factor: +(factor * slopeDecay).toFixed(2),
+      slopePct: Math.round(slope * 100),
+      d3d: Math.hypot(d2d, dh),
+      barrierTag: hitNames.length > 0 ? hitNames[0] : (slope > 0.25 ? '陡坡地形解耦' : '開闊無阻隔')
+    };
+  }
+
+  function drawStaticTrailAndBarriers(m) {
+    if (!m || trailLayerGroup) return;
+    trailLayerGroup = L.layerGroup().addTo(m);
+    // 繪製草嶺古道 GPX 幾何約束中心線
+    L.polyline(CAOLING_TRAIL_3D.map(p => [p[0], p[1]]), {
+      color: '#38bdf8', weight: 2.5, opacity: 0.55, dashArray: '4, 6'
+    }).bindTooltip('🥾 草嶺古道 GPX 中心線 (Snap-to-Trail 幾何約束)').addTo(trailLayerGroup);
+
+    // 繪製溪谷與護欄阻隔線
+    TERRAIN_BARRIERS.forEach(bar => {
+      L.polyline(bar.line, {
+        color: '#a855f7', weight: 3, opacity: 0.65, dashArray: '2, 5'
+      }).bindTooltip(`🛡️ 地形阻隔帶：${bar.name} (衰減係數 ${bar.factor})`).addTo(trailLayerGroup);
+    });
+  }
+
+  // 可收合式高精度定位 HUD (保留並強化上一版收合按鈕)
   function mountGPSHud() {
     if (document.getElementById('gem-gps-hud')) return;
     const hud = document.createElement('div');
     hud.id = 'gem-gps-hud';
-    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(10,18,32,0.94);border:1px solid #00f0ff;border-radius:12px;padding:8px 14px;color:#e2e8f0;font-family:monospace,sans-serif;font-size:12px;box-shadow:0 4px 20px rgba(0,240,255,0.25);display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:94vw;transition:all 0.2s ease;';
+    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(10,18,32,0.95);border:1px solid #00f0ff;border-radius:12px;padding:8px 14px;color:#e2e8f0;font-family:monospace,sans-serif;font-size:12px;box-shadow:0 4px 20px rgba(0,240,255,0.28);display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:95vw;transition:all 0.2s ease;';
     hud.innerHTML = `
       <span id="gem-gps-dot" style="width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>
-      <span id="gem-gps-status" style="font-weight:bold;color:#38bdf8;">尚未開啟手機定位 (預設埡口觀景亭)</span>
-      <div id="gem-hud-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <button id="gem-btn-gps" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:bold;">📍 啟用手機定位</button>
-        <button id="gem-btn-sim" style="background:#334155;color:#e2e8f0;border:1px solid #64748b;border-radius:6px;padding:4px 10px;cursor:pointer;">👆 點圖模擬位置</button>
-        <button id="gem-btn-fit" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;">🎯 同框人牛</button>
+      <span id="gem-gps-status" style="font-weight:bold;color:#38bdf8;">v38.0 幾何收斂就緒 (預設埡口觀景亭 DEM 334m)</span>
+      <div id="gem-hud-controls" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <button id="gem-btn-gps" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:bold;">📍 卡爾曼GPS</button>
+        <button id="gem-btn-snap" style="background:#0d9488;color:#fff;border:none;border-radius:6px;padding:4px 9px;cursor:pointer;font-weight:bold;" title="開啟/關閉草嶺古道中心線正交投影">🧲 步道吸附:開</button>
+        <button id="gem-btn-sim" style="background:#334155;color:#e2e8f0;border:1px solid #64748b;border-radius:6px;padding:4px 10px;cursor:pointer;">👆 點圖模擬</button>
+        <button id="gem-btn-fit" style="background:#4f46e5;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;">🎯 同框人牛</button>
       </div>
       <button id="gem-btn-collapse" title="收合/展開" style="background:transparent;color:#94a3b8;border:1px solid #475569;border-radius:6px;padding:3px 8px;cursor:pointer;margin-left:auto;">🔽 收合</button>
     `;
@@ -1985,32 +2125,74 @@
       toggleBtn.textContent = isCollapsed ? '🔼 定位' : '🔽 收合';
     });
 
+    const snapBtn = document.getElementById('gem-btn-snap');
+    snapBtn.addEventListener('click', () => {
+      snapTrailEnabled = !snapTrailEnabled;
+      snapBtn.textContent = snapTrailEnabled ? '🧲 步道吸附:開' : '🧲 步道吸附:關';
+      snapBtn.style.background = snapTrailEnabled ? '#0d9488' : '#475569';
+      renderAllPanels();
+    });
+
     document.getElementById('gem-btn-gps').addEventListener('click', startActiveGPS);
     document.getElementById('gem-btn-sim').addEventListener('click', toggleSimClick);
     document.getElementById('gem-btn-fit').addEventListener('click', fitHumanAndBuffalo);
   }
 
+  function applyKalmanAndSnap(rawLat, rawLng, rawAcc, rawAlt, sourceTag) {
+    // 1. Accuracy Gate：若非模擬且單點誤差 > 45m 且已有穩定點，拒絕多路徑暴衝壞點
+    if (sourceTag === 'GPS' && rawAcc > 45 && userCoords) return;
+
+    let filtLat = rawLat, filtLng = rawLng, filtAcc = rawAcc || 12;
+    if (sourceTag === 'GPS' && userCoords && userCoords[4].startsWith('GPS')) {
+      const prevAcc = Math.max(2.5, userCoords[2]);
+      // 簡化 1D 卡爾曼增益 K = P_prev / (P_prev + R_meas)，加入微量過程雜訊 Q=1.2m
+      const pPred = prevAcc + 1.2;
+      const K = pPred / (pPred + filtAcc);
+      filtLat = userCoords[0] + K * (rawLat - userCoords[0]);
+      filtLng = userCoords[1] + K * (rawLng - userCoords[1]);
+      filtAcc = Math.max(2.0, (1 - K) * pPred);
+    }
+
+    // 2. 草嶺古道 GPX 步道地圖匹配 + BigGIS DEM 高程補值
+    const snap = snapToCaolingTrail(filtLat, filtLng);
+    const finalAlt = (rawAlt !== null && rawAlt !== undefined && Math.abs(rawAlt - snap.alt) < 25) ? rawAlt : snap.alt;
+    const finalAcc = snap.snapped ? Math.min(filtAcc, 2.5) : filtAcc;
+    const tag = sourceTag === 'GPS' ? (snap.snapped ? 'GPS+步道鎖定' : 'GPS卡爾曼') : (snap.snapped ? 'SIM+步道鎖定' : 'SIM自由點');
+
+    const now = Date.now();
+    if (userCoords) {
+      prevUserState = { lat: userCoords[0], lng: userCoords[1], ts: userCoords[6] || (now - 1000) };
+    }
+    userCoords = [snap.lat, snap.lon, finalAcc, finalAlt, tag, rawLat, now, rawLng];
+  }
+
   function updateMapOverlay() {
     const m = getMap();
-    if (!m || !userCoords) return;
+    if (!m) return;
+    drawStaticTrailAndBarriers(m);
+    if (!userCoords) return;
     m.invalidateSize();
-    const [uLat, uLng, uAcc] = userCoords;
+
+    const [uLat, uLng, uAcc, uAlt, tag, rawLat, , rawLng] = userCoords;
     const [bLat, bLng] = window.latestBuffaloCoords;
-    const distM = haversineM(uLat, uLng, bLat, bLng);
-    const color = distM < 25 ? '#ef4444' : (distM < 55 ? '#f59e0b' : '#00f0ff');
+    const d3d = Math.hypot(haversineM(uLat, uLng, bLat, bLng), (336.5 - (uAlt || 334)));
+    const color = d3d < 25 ? '#ef4444' : (d3d < 55 ? '#f59e0b' : '#00f0ff');
 
     if (!userMarker) {
+      rawGpsMarker = L.circleMarker([rawLat || uLat, rawLng || uLng], { radius: 4, fillColor: '#94a3b8', color: '#cbd5e1', weight: 1, fillOpacity: 0.5 }).addTo(m);
       userMarker = L.circleMarker([uLat, uLng], { radius: 8, fillColor: '#00f0ff', color: '#ffffff', weight: 2.5, fillOpacity: 0.95 }).addTo(m);
-      userCircle = L.circle([uLat, uLng], { radius: uAcc || 12, color: '#00f0ff', fillColor: '#00f0ff', fillOpacity: 0.15, weight: 1 }).addTo(m);
+      userCircle = L.circle([uLat, uLng], { radius: uAcc || 5, color: '#00f0ff', fillColor: '#00f0ff', fillOpacity: 0.14, weight: 1 }).addTo(m);
       linkLine = L.polyline([[uLat, uLng], [bLat, bLng]], { color: color, weight: 3, dashArray: '6, 6' }).addTo(m);
     } else {
+      rawGpsMarker.setLatLng([rawLat || uLat, rawLng || uLng]);
       userMarker.setLatLng([uLat, uLng]);
       userCircle.setLatLng([uLat, uLng]);
-      userCircle.setRadius(uAcc || 12);
+      userCircle.setRadius(uAcc || 5);
       linkLine.setLatLngs([[uLat, uLng], [bLat, bLng]]);
       linkLine.setStyle({ color: color });
     }
-    userMarker.bindTooltip(`🧭 我的位置 (距最近牛群 ${distM.toFixed(1)}m)`, { direction: 'top' });
+    rawGpsMarker.bindTooltip('原始未校正點位', { direction: 'bottom' });
+    userMarker.bindTooltip(`🧭 ${tag}｜高程 ${Math.round(uAlt)}m｜3D斜距 ${d3d.toFixed(1)}m`, { direction: 'top' });
   }
 
   function startActiveGPS() {
@@ -2019,12 +2201,11 @@
     if (!('geolocation' in navigator)) return;
     simClickMode = false;
     document.getElementById('gem-btn-sim').style.background = '#334155';
-    if (statusEl) statusEl.textContent = '📡 正在請求手機高精度 GPS...';
+    if (statusEl) statusEl.textContent = '📡 啟動無快取高精度 GPS + 卡爾曼步道濾波中...';
     if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-
     watchId = navigator.geolocation.watchPosition(
       (pos) => {
-        userCoords = [pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 10, pos.coords.altitude, 'GPS'];
+        applyKalmanAndSnap(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 12, pos.coords.altitude, 'GPS');
         if (dotEl) dotEl.style.background = '#22c55e';
         updateMapOverlay();
         renderAllPanels();
@@ -2033,7 +2214,7 @@
         if (dotEl) dotEl.style.background = '#ef4444';
         if (statusEl) statusEl.textContent = '⚠️ 定位失敗 (' + err.message + ')';
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 2000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 } // maximumAge:0 強制最新晶片解算
     );
   }
 
@@ -2044,12 +2225,12 @@
     const statusEl = document.getElementById('gem-gps-status');
     btn.style.background = simClickMode ? '#d97706' : '#334155';
     if (simClickMode) {
-      if (statusEl) statusEl.textContent = '👆 請直接點擊地圖上任意步道位置，模擬你與牛群的即時距離！';
+      if (statusEl) statusEl.textContent = '👆 點擊步道或山坡任意點，立即測試 Snap-to-Trail、溪谷阻隔與 3D 風險收斂！';
       if (m && !m.__gemClickBound) {
         m.__gemClickBound = true;
         m.on('click', function(ev) {
           if (!simClickMode) return;
-          userCoords = [ev.latlng.lat, ev.latlng.lng, 5.0, null, 'SIM'];
+          applyKalmanAndSnap(ev.latlng.lat, ev.latlng.lng, 4.0, null, 'SIM');
           document.getElementById('gem-gps-dot').style.background = '#f59e0b';
           updateMapOverlay();
           renderAllPanels();
@@ -2064,53 +2245,104 @@
     m.invalidateSize();
     const [bLat, bLng] = window.latestBuffaloCoords;
     if (userCoords) {
-      // 限制最大縮放層級 maxZoom: 16，避免超過底圖圖磚範圍而變黑
-      m.fitBounds([[userCoords[0], userCoords[1]], [bLat, bLng]], { padding: [70, 70], maxZoom: 16 });
+      m.fitBounds([[userCoords[0], userCoords[1]], [bLat, bLng]], { padding: [70, 70], maxZoom: 17 });
     } else {
       m.setView([bLat, bLng], 16);
     }
   }
 
+  // 計算真實方向性接近速率 v_eff (結合人牛相對位移向量、mmWave 雷達徑向速度與水牛姿態上限)
+  function computeDirectionalVelocity(uLat, uLon, h, hid) {
+    const modeStr = (liveData && liveData.active_mode) ? liveData.active_mode : '';
+    // 依水牛實際行為模式動態設定物理基礎警戒速度 (取代固定 2.8m/s 假警報)
+    let postureBaseV = 1.35;
+    if (/臥息|反芻|泥浴|休息/.test(modeStr)) postureBaseV = 0.45;
+    else if (/警戒|躁動|驅離|衝刺/.test(modeStr)) postureBaseV = 2.65;
+
+    // 讀取邊緣端 77GHz 毫米波雷達徑向速度 (若有)
+    const radarV = (typeof h.radial_vel_ms === 'number') ? h.radial_vel_ms : 0.0;
+
+    // 由人端連續點位計算人朝向牛群的接近速率分向量
+    let humanClosingV = 0.0;
+    if (prevUserState && userCoords) {
+      const dt = Math.max(0.5, (userCoords[6] - prevUserState.ts) / 1000);
+      if (dt < 15) {
+        const [ux, uy] = toLocalXY(uLat, uLon, prevUserState.lat, prevUserState.lng);
+        const [bx, by] = toLocalXY(h.coords[0], h.coords[1], prevUserState.lat, prevUserState.lng);
+        const bNorm = Math.hypot(bx, by) || 1;
+        humanClosingV = ((ux / dt) * (bx / bNorm)) + ((uy / dt) * (by / bNorm));
+      }
+    }
+    return Math.max(0.35, postureBaseV + radarV + Math.max(-0.4, humanClosingV));
+  }
+
   function renderAllPanels() {
-    document.title = 'GEM Engine v37.4 Master | 草嶺古道水牛動態收斂與個人 3D 定位戰情台';
+    document.title = 'GEM Engine v38.0 Master | BigGIS 微地形 + 雙光譜熱像 3D 戰情台';
     document.querySelectorAll('span, div, h1, h2, h3').forEach(el => {
       if (el.children.length === 0 && /^v3\d\.\d+\s*Master$/i.test(el.textContent.trim())) {
-        el.textContent = 'v37.4 Master';
+        el.textContent = 'v38.0 Master';
       }
     });
-
     if (!liveData) return;
     window.latestBuffaloCoords = liveData.primary_coords;
 
     const safeSet = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-    safeSet('live-wgs-coords', liveData.primary_coords[0].toFixed(6) + ', ' + liveData.primary_coords[1].toFixed(6));
-    safeSet('live-buffalo-posture', liveData.active_mode + ' (' + liveData.herds.alpha_herd.poi + ')');
+    const fusionRmse = (liveData.sensor_fusion && liveData.sensor_fusion.pos_rmse_m) ? ` (±${liveData.sensor_fusion.pos_rmse_m}m LWIR+mmWave)` : '';
+    safeSet('live-wgs-coords', liveData.primary_coords[0].toFixed(6) + ', ' + liveData.primary_coords[1].toFixed(6) + fusionRmse);
+
+    const alphaEye = (liveData.herds && liveData.herds.alpha_herd && liveData.herds.alpha_herd.eye_temp_c)
+      ? `｜🌡️眼周 ${liveData.herds.alpha_herd.eye_temp_c.toFixed(1)}°C` : '';
+    safeSet('live-buffalo-posture', liveData.active_mode + ' (' + liveData.herds.alpha_herd.poi + alphaEye + ')');
 
     const refLat = userCoords ? userCoords[0] : liveData.user_proximity.my_position.lat;
     const refLon = userCoords ? userCoords[1] : liveData.user_proximity.my_position.lon;
-    const modeTag = userCoords ? (userCoords[4] === 'GPS' ? '📱手機GPS' : '👆模擬定位') : '📍觀景亭基準';
+    const refAlt = userCoords ? userCoords[3] : 334.0;
+    const refAcc = userCoords ? userCoords[2] : 2.5;
+    const modeTag = userCoords ? `🧭${userCoords[4]}` : '📍觀景亭基準(DEM 334m)';
 
     const herdRows = [];
-    let minDist = Infinity, maxRisk = 0.0;
+    let minDist3D = Infinity, minTTC = Infinity, maxRisk = 0.0, nearestBarrierTag = '3D地形解耦';
+
     ['alpha_herd', 'beta_herd', 'gamma_herd'].forEach((hid, idx) => {
       const h = liveData.herds[hid];
       if (!h) return;
-      const d = h.count > 0 ? haversineM(refLat, refLon, h.coords[0], h.coords[1]) : null;
-      const ttc = d !== null ? Math.max(0, (d - 10.0) / 2.8) : null;
-      const barrierFactor = (d !== null && d > 35 && !userCoords) ? 0.65 : (d !== null && d < 25 ? 1.0 : 0.75);
-      const rVal = d !== null ? +(14.82 * Math.exp(-0.045 * Math.max(0, d - 10)) * 0.45 * barrierFactor).toFixed(2) : 0.0;
-      if (d !== null && d < minDist) minDist = d;
+      if (h.count <= 0) {
+        herdRows.push({ h, d: null, ttc: null, rVal: 0.0, idx, bInfo: null });
+        return;
+      }
+
+      const d2d = haversineM(refLat, refLon, h.coords[0], h.coords[1]);
+      const hAlt = h.alt_m || (idx === 1 ? 318.0 : (idx === 2 ? 352.0 : 336.5));
+      const bInfo = evaluateTerrainBarrier(refLat, refLon, refAlt, h.coords[0], h.coords[1], hAlt, d2d);
+
+      // 保守有效距離 (扣除 35% 定位誤差半徑保護傘)
+      const dEff = Math.max(0, bInfo.d3d - 0.35 * refAcc);
+      const vEff = computeDirectionalVelocity(refLat, refLon, h, hid) * bInfo.factor;
+      const ttc = Math.max(0, (dEff - 10.0) / Math.max(0.25, vEff));
+
+      // 輻射熱像儀眼周溫升 ΔT 與環境溫濕 THI 生理熱緊迫耦合權重
+      const deltaT = typeof h.delta_temp_c === 'number' ? h.delta_temp_c : 0.4;
+      const thi = (liveData.environment && liveData.environment.effective_thi) ? liveData.environment.effective_thi : 72.0;
+      const thermalStressMultiplier = 1.0 + Math.max(0, deltaT - 0.5) * 0.28 + Math.max(0, thi - 76.0) * 0.03;
+
+      const rVal = +(14.82 * Math.exp(-0.048 * Math.max(0, dEff - 10)) * 0.45 * bInfo.factor * thermalStressMultiplier).toFixed(2);
+
+      if (bInfo.d3d < minDist3D) {
+        minDist3D = bInfo.d3d;
+        minTTC = ttc;
+        nearestBarrierTag = `${bInfo.barrierTag}・坡度${bInfo.slopePct}%`;
+      }
       if (rVal > maxRisk) maxRisk = rVal;
-      herdRows.push({ h, d, ttc, rVal, idx });
+      herdRows.push({ h, d: bInfo.d3d, ttc, rVal, idx, bInfo });
     });
 
-    const finalRisk = userCoords ? maxRisk : liveData.adjusted_risk_R;
+    const finalRisk = maxRisk;
     safeSet('stat-risk', finalRisk.toFixed(2));
     safeSet('stat-risk-mobile', finalRisk.toFixed(2));
 
     const statusEl = document.getElementById('gem-gps-status');
-    if (statusEl && userCoords) {
-      statusEl.textContent = `${modeTag} (${refLat.toFixed(5)}, ${refLon.toFixed(5)} ±${Math.round(userCoords[2])}m) ｜ 距最近牛群 ${minDist.toFixed(1)}m ｜ 動態風險 R=${finalRisk.toFixed(2)}`;
+    if (statusEl) {
+      statusEl.textContent = `${modeTag} (±${refAcc.toFixed(1)}m, H=${Math.round(refAlt)}m) ｜ 3D斜距 ${minDist3D.toFixed(1)}m (${nearestBarrierTag}) ｜ R=${finalRisk.toFixed(2)}`;
     }
 
     document.querySelectorAll('div, span').forEach(el => {
@@ -2120,27 +2352,27 @@
       }
     });
 
-    // 精準鎖定最內層「人牛間距」文字節點，絕對不覆蓋外層雷達面板！
+    // 精準更新最內層人牛間距文字，保留左側雷達 Canvas 完整結構
     document.querySelectorAll('p, div, span').forEach(el => {
       const hasDivChild = Array.from(el.children).some(c => c.tagName === 'DIV' || c.tagName === 'CANVAS');
       if (!hasDivChild && el.textContent.includes('人牛間距') && el.textContent.includes('TTC')) {
-        const dShow = isFinite(minDist) ? minDist.toFixed(1) : '72.4';
-        const ttcNum = Math.max(0, (parseFloat(dShow) - 10.0) / 2.8);
-        const ttcShow = ttcNum >= 60 ? '> 60s' : ttcNum.toFixed(1) + 's';
-        el.innerHTML = `${modeTag} ‧ 人牛間距 <strong style="color:#00f0ff">${dShow}m</strong>（3D 地形溪谷解耦），TTC 避險倒數 <strong style="color:#4ade80">${ttcShow}</strong>。`;
+        const dShow = isFinite(minDist3D) ? minDist3D.toFixed(1) : '72.4';
+        const ttcShow = (!isFinite(minTTC) || minTTC >= 60) ? '> 60s' : minTTC.toFixed(1) + 's';
+        el.innerHTML = `${modeTag} ‧ 3D斜距 <strong style="color:#00f0ff">${dShow}m</strong>（${nearestBarrierTag}），方向性 TTC 倒數 <strong style="color:#4ade80">${ttcShow}</strong>。`;
       }
     });
 
     document.querySelectorAll('tbody').forEach(tb => {
-      if (tb.textContent.includes('聚落 A') || tb.textContent.includes('埡口鞍部核心') || tb.textContent.includes('虎字碑西南草坡')) {
+      if (tb.textContent.includes('聚落 A') || tb.textContent.includes('埡口鞍部核心') || tb.textContent.includes('虎字碑')) {
         const colors = ['text-neonCyan', 'text-slate-400', 'text-amber-300'];
-        tb.innerHTML = herdRows.map(({ h, d, ttc, rVal, idx }) => {
+        tb.innerHTML = herdRows.map(({ h, d, ttc, rVal, idx, bInfo }) => {
           const dTxt = d !== null ? d.toFixed(1) + 'm' : '--';
           const tTxt = ttc !== null ? (ttc >= 60 ? '&gt; 60s' : ttc.toFixed(1) + 's') : '--';
-          const rColor = rVal >= 1.5 ? '#ef4444' : '#4ade80';
+          const rColor = rVal >= 1.5 ? '#ef4444' : (rVal >= 1.0 ? '#f59e0b' : '#4ade80');
+          const subNote = (h.eye_temp_c && bInfo) ? `<span style="font-size:10px;color:#94a3b8;display:block;">🌡️${h.eye_temp_c.toFixed(1)}°C｜阻隔×${bInfo.factor}</span>` : '';
           return `<tr>
             <td class="py-1.5 font-bold ${colors[idx]}">${h.name}</td>
-            <td class="py-1.5 font-bold">${h.count}頭 ‧ ${h.poi}</td>
+            <td class="py-1.5 font-bold">${h.count}頭 ‧ ${h.poi}${subNote}</td>
             <td class="py-1.5 text-right font-bold">${dTxt}</td>
             <td class="py-1.5 text-right font-bold" style="color:${rColor}">${tTxt}</td>
             <td class="py-1.5 text-right font-bold" style="color:${rColor}">${rVal.toFixed(2)}</td>
