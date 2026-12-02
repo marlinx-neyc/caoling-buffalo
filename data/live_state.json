@@ -1,10 +1,10 @@
 {
   "engine_version": "v37.2",
   "timestamp": "2026-11-30T16:11:28.645398+08:00",
-  "active_mode": "低頭採食・緩步巡弋",
+  "active_mode": "臥息反芻・ZUPT零速鎖定",
   "primary_coords": [
     24.980481,
-    121.925695
+    121.925698
   ],
   "thermal_raycast": {
     "hit_coords": [
@@ -40,22 +40,22 @@
       "count": 5,
       "coords": [
         24.980481,
-        121.925695
+        121.925698
       ],
       "alt_m": 336.6,
-      "speed_ms": 0.03,
-      "radial_vel_ms": 0.04,
-      "heading_deg": 144,
-      "eye_temp_c": 38.36,
-      "delta_temp_c": 0.56,
-      "pos_rmse_m": 0.05,
-      "vel_rmse_ms": 0.059,
+      "speed_ms": 0.01,
+      "radial_vel_ms": 0.0,
+      "heading_deg": 48,
+      "eye_temp_c": 38.37,
+      "delta_temp_c": 0.57,
+      "pos_rmse_m": 0.062,
+      "vel_rmse_ms": 0.037,
       "thermal_conf": 0.99,
-      "imm_mode": "M2:採食緩步巡弋",
+      "imm_mode": "M1:臥息零速鎖定",
       "imm_probs": [
-        0.38,
-        0.49,
-        0.13
+        0.59,
+        0.39,
+        0.02
       ]
     },
     "beta_herd": {
@@ -63,23 +63,23 @@
       "poi": "無牛隻集結 (風冷無泥浴)",
       "count": 0,
       "coords": [
-        24.97579,
-        121.925823
+        24.975833,
+        121.925813
       ],
-      "alt_m": 317.9,
-      "speed_ms": 0.03,
-      "radial_vel_ms": 0.0,
-      "heading_deg": 196,
-      "eye_temp_c": 37.98,
-      "delta_temp_c": 0.18,
-      "pos_rmse_m": 0.138,
-      "vel_rmse_ms": 0.057,
-      "thermal_conf": 0.98,
-      "imm_mode": "M2:採食緩步巡弋",
+      "alt_m": 318.1,
+      "speed_ms": 1.85,
+      "radial_vel_ms": 1.89,
+      "heading_deg": 0,
+      "eye_temp_c": 38.21,
+      "delta_temp_c": 0.41,
+      "pos_rmse_m": 0.409,
+      "vel_rmse_ms": 0.151,
+      "thermal_conf": 0.97,
+      "imm_mode": "M3:警戒機動追蹤",
       "imm_probs": [
-        0.23,
-        0.72,
-        0.05
+        0.0,
+        0.03,
+        0.96
       ]
     },
     "gamma_herd": {
@@ -88,21 +88,21 @@
       "count": 9,
       "coords": [
         24.980134,
-        121.925012
+        121.925009
       ],
       "alt_m": 352.1,
-      "speed_ms": 0.0,
+      "speed_ms": 0.09,
       "radial_vel_ms": 0.0,
-      "heading_deg": 275,
-      "eye_temp_c": 38.58,
-      "delta_temp_c": 0.78,
-      "pos_rmse_m": 0.043,
-      "vel_rmse_ms": 0.023,
+      "heading_deg": 326,
+      "eye_temp_c": 38.61,
+      "delta_temp_c": 0.81,
+      "pos_rmse_m": 0.048,
+      "vel_rmse_ms": 0.036,
       "thermal_conf": 0.99,
-      "imm_mode": "M1:臥息零速鎖定",
+      "imm_mode": "M2:採食緩步巡弋",
       "imm_probs": [
-        0.67,
-        0.31,
+        0.04,
+        0.94,
         0.02
       ]
     }
@@ -163,10 +163,10 @@
   "hitl_active": false,
   "sensor_fusion": {
     "architecture": "3-Mode IMM-EKF (10Hz Sub-step) + Dual-Station LWIR & 77GHz mmWave",
-    "pos_rmse_m": 0.08,
-    "vel_rmse_ms": 0.046,
+    "pos_rmse_m": 0.17,
+    "vel_rmse_ms": 0.075,
     "fog_penetration_pct": 99.2,
-    "last_ekf_tick": "2026-12-02 18:40:28 CST"
+    "last_ekf_tick": "2026-12-02 18:40:35 CST"
   },
-  "updated_at": "2026-12-02 18:40:28 CST"
+  "updated_at": "2026-12-02 18:40:35 CST"
 }
