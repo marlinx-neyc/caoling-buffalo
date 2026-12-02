@@ -1,10 +1,10 @@
 {
   "engine_version": "v37.2",
   "timestamp": "2026-11-30T16:11:28.645398+08:00",
-  "active_mode": "低頭採食・緩步巡弋",
+  "active_mode": "警戒移動・熱應激抬頭",
   "primary_coords": [
-    24.980458,
-    121.925651
+    24.980382,
+    121.925549
   ],
   "thermal_raycast": {
     "hit_coords": [
@@ -39,17 +39,17 @@
       "poi": "向陽草坡➔沿獸徑往 N2_SADDLE 緩移",
       "count": 5,
       "coords": [
-        24.980458,
-        121.925651
+        24.980382,
+        121.925549
       ],
-      "alt_m": 336.5,
-      "speed_ms": 0.65,
-      "radial_vel_ms": 0.57,
-      "heading_deg": 206,
-      "eye_temp_c": 38.49,
-      "delta_temp_c": 0.69,
-      "pos_rmse_m": 0.426,
-      "vel_rmse_ms": 0.639,
+      "alt_m": 336.1,
+      "speed_ms": 1.99,
+      "radial_vel_ms": 0.0,
+      "heading_deg": 242,
+      "eye_temp_c": 38.62,
+      "delta_temp_c": 0.82,
+      "pos_rmse_m": 0.419,
+      "vel_rmse_ms": 0.637,
       "thermal_conf": 0.95
     },
     "beta_herd": {
@@ -57,34 +57,34 @@
       "poi": "無牛隻集結 (風冷無泥浴)",
       "count": 0,
       "coords": [
-        24.975778,
-        121.925803
+        24.975735,
+        121.92586
       ],
-      "alt_m": 317.8,
-      "speed_ms": 0.89,
+      "alt_m": 317.6,
+      "speed_ms": 0.86,
       "radial_vel_ms": 0.0,
-      "heading_deg": 173,
-      "eye_temp_c": 38.05,
-      "delta_temp_c": 0.25,
-      "pos_rmse_m": 2.225,
-      "vel_rmse_ms": 0.725,
-      "thermal_conf": 0.92
+      "heading_deg": 123,
+      "eye_temp_c": 38.1,
+      "delta_temp_c": 0.3,
+      "pos_rmse_m": 2.255,
+      "vel_rmse_ms": 0.726,
+      "thermal_conf": 0.91
     },
     "gamma_herd": {
       "name": "聚落 C (背風林緣休養/天公廟避寒區)",
       "poi": "背風緩坡伏臥避風",
       "count": 9,
       "coords": [
-        24.980111,
-        121.925071
+        24.98009,
+        121.925179
       ],
-      "alt_m": 352.0,
-      "speed_ms": 1.21,
-      "radial_vel_ms": 1.24,
-      "heading_deg": 101,
-      "eye_temp_c": 38.86,
-      "delta_temp_c": 1.06,
-      "pos_rmse_m": 0.604,
+      "alt_m": 351.9,
+      "speed_ms": 1.84,
+      "radial_vel_ms": 1.85,
+      "heading_deg": 102,
+      "eye_temp_c": 38.95,
+      "delta_temp_c": 1.15,
+      "pos_rmse_m": 0.536,
       "vel_rmse_ms": 0.643,
       "thermal_conf": 0.95
     }
@@ -145,10 +145,10 @@
   "hitl_active": false,
   "sensor_fusion": {
     "architecture": "Dual-LWIR Stereo Thermal + 77GHz mmWave EKF + BigGIS 6m DEM",
-    "pos_rmse_m": 1.09,
+    "pos_rmse_m": 1.07,
     "vel_rmse_ms": 0.67,
     "fog_penetration_pct": 98.6,
-    "last_ekf_tick": "2026-12-02 18:32:55 CST"
+    "last_ekf_tick": "2026-12-02 18:33:02 CST"
   },
-  "updated_at": "2026-12-02 18:32:55 CST"
+  "updated_at": "2026-12-02 18:33:02 CST"
 }
