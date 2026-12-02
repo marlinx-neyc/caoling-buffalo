@@ -1,10 +1,10 @@
 {
   "engine_version": "v37.2",
   "timestamp": "2026-11-30T16:11:28.645398+08:00",
-  "active_mode": "WIND_SHELTERING_GRAZING",
+  "active_mode": "臥息反芻・穩定低風險",
   "primary_coords": [
-    24.980467,
-    121.925552
+    24.980475,
+    121.925569
   ],
   "thermal_raycast": {
     "hit_coords": [
@@ -36,54 +36,57 @@
   "herds": {
     "alpha_herd": {
       "name": "聚落 A (虎字碑西南草坡)",
-      "count": 5,
       "poi": "向陽草坡➔沿獸徑往 N2_SADDLE 緩移",
-      "state": "GRAZING",
+      "count": 5,
       "coords": [
-        24.980467,
-        121.925552
+        24.980475,
+        121.925569
       ],
-      "risk": 0.25,
       "alt_m": 336.5,
-      "eye_temp_c": 38.4,
-      "delta_temp_c": 0.6,
-      "radial_vel_ms": 0.15,
-      "heading_deg": 115,
-      "thermal_conf": 0.97
+      "speed_ms": 0.12,
+      "radial_vel_ms": 0.0,
+      "heading_deg": 46,
+      "eye_temp_c": 38.32,
+      "delta_temp_c": 0.52,
+      "pos_rmse_m": 0.453,
+      "vel_rmse_ms": 0.674,
+      "thermal_conf": 0.95
     },
     "beta_herd": {
       "name": "聚落 B (護管所後側平土道)",
-      "count": 0,
       "poi": "無牛隻集結 (風冷無泥浴)",
-      "state": "EMPTY",
+      "count": 0,
       "coords": [
-        24.97582,
-        121.92585
+        24.975804,
+        121.925842
       ],
-      "risk": 0.0,
-      "alt_m": 318.0,
-      "eye_temp_c": 37.9,
-      "delta_temp_c": 0.2,
-      "radial_vel_ms": 0.05,
-      "heading_deg": 240,
-      "thermal_conf": 0.94
+      "alt_m": 317.9,
+      "speed_ms": 0.67,
+      "radial_vel_ms": 0.0,
+      "heading_deg": 209,
+      "eye_temp_c": 37.96,
+      "delta_temp_c": 0.16,
+      "pos_rmse_m": 2.11,
+      "vel_rmse_ms": 0.726,
+      "thermal_conf": 0.92
     },
     "gamma_herd": {
       "name": "聚落 C (背風林緣休養/天公廟避寒區)",
-      "count": 9,
       "poi": "背風緩坡伏臥避風",
-      "state": "LYING_REST",
+      "count": 9,
       "coords": [
-        24.98012,
-        121.92518
+        24.980111,
+        121.925164
       ],
-      "risk": 0.06,
       "alt_m": 352.0,
-      "eye_temp_c": 38.9,
-      "delta_temp_c": 1.1,
-      "radial_vel_ms": 0.42,
-      "heading_deg": 45,
-      "thermal_conf": 0.92
+      "speed_ms": 0.58,
+      "radial_vel_ms": 0.0,
+      "heading_deg": 260,
+      "eye_temp_c": 38.65,
+      "delta_temp_c": 0.85,
+      "pos_rmse_m": 0.517,
+      "vel_rmse_ms": 0.675,
+      "thermal_conf": 0.95
     }
   },
   "environment": {
@@ -92,7 +95,7 @@
     "temp_c": 20.1,
     "rh_percent": 74.0,
     "wind_speed_ms": 10.9,
-    "effective_thi": 58.19,
+    "effective_thi": 68.0,
     "forage_cp_ratio": 0.052,
     "trail_mud_index": 0.18
   },
@@ -142,8 +145,10 @@
   "hitl_active": false,
   "sensor_fusion": {
     "architecture": "Dual-LWIR Stereo Thermal + 77GHz mmWave EKF + BigGIS 6m DEM",
-    "pos_rmse_m": 0.48,
-    "vel_rmse_ms": 0.09,
-    "fog_penetration_pct": 98.5
-  }
+    "pos_rmse_m": 1.03,
+    "vel_rmse_ms": 0.69,
+    "fog_penetration_pct": 98.6,
+    "last_ekf_tick": "2026-12-02 18:32:33 CST"
+  },
+  "updated_at": "2026-12-02 18:32:33 CST"
 }
